@@ -31,6 +31,22 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode})
                             const isSelected = node.id === selectedId;
                             const isVoid = Boolean(config?.isVoid)
 
+                            if(Tag === "img"){
+                                return(
+                                    <Tag
+                                    key={node.id}
+                                    onClick = {(e)=>{
+                                        e.stopPropagation();
+                                        onSelectNode(node.id)
+                                    }}
+                                    src = {node.src|| "https://placehold.co/300x200?text=Image"}
+                                    alt = {node.alt|| "Placeholder Image"}
+                                    className={`cursor-pointer ${node.className || ''} ${
+                                        isSelected ? "ring-2 ring-blue-500 outline-none": ""
+                                    }`}/>
+                                )
+                            }   
+
                             if(isVoid){
                                 return(
                                     <Tag
