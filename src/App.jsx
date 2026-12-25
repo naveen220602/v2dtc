@@ -8,6 +8,8 @@ import Presetspanel from './components/presets/PresetsPanel';
 function App() {
   const [nodes, setNodes] = useState([]);
   const [selectedId,setSelectedId] = useState(null);
+  const [past, setPast] = useState([])
+  const [future, setFuture] = useState([])
 
   const handleDropElement = (elementType)=>{
     const config = ELEMENT_REGISTRY[elementType];
@@ -21,17 +23,38 @@ function App() {
       className:config.defaultClasses || '',
       style: {},
     };
+    setPast((prev)=>[...prev,nodes]);
     setNodes((prev)=>[...prev, newNode]);
+    setFuture([]);
     setSelectedId(newNode.id);
   };
   const handleApplyPreset = (nodeId, newClasses)=>{
+    setPast((prev)=>[...prev,nodes]);
     setNodes((prev)=>prev.map((node)=>
       node.id===nodeId ? {...node, className:newClasses}:node))
+    setFuture([])
   }
   const selectedNode = nodes.find((node)=>node.id === selectedId)||null;
   const handleElementDelete = (nodeId)=>{
+    setPast((prev)=>[...prev,nodes]);
     setNodes((prev)=>(prev.filter((node)=>node.id !== nodeId)))
+    setFuture([])
     setSelectedId(null)
+  }
+  const onUndo =()=>{
+    if(past.length === 0) return;
+    const previous = past[past.length-1];
+    setPast((prev)=>prev.slice(0,-1));
+    setFuture((prev)=>[...prev,nodes])
+    setNodes(previous)
+
+  }
+  const onRedo = ()=>{
+    if (future.length === 0) return;
+    const next = future[future.length-1];
+    setFuture((prev)=>prev.slice(0,-1))
+    setPast((prev)=>[...prev,nodes])
+    setNodes(next)
   }
   return (
     <div className='flex h-screen overflow-hidden'>
@@ -40,7 +63,9 @@ function App() {
         <Presetspanel
         selectedNode={selectedNode}
         onApplyPreset={handleApplyPreset}
-        onElementDelete= {handleElementDelete}/>
+        onElementDelete= {handleElementDelete}
+        onUndo={onUndo}
+        onRedo={onRedo}/>
         <Canvas
         nodes={nodes}
         onDropElement={handleDropElement}

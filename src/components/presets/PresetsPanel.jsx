@@ -1,6 +1,6 @@
 import { STYLE_PRESETS } from "../../config/stylePresets";
 
-export default function PresetsPanel({ selectedNode, onApplyPreset, onElementDelete }) {
+export default function PresetsPanel({ selectedNode, onApplyPreset, onElementDelete, onUndo, onRedo }) {
   if (!selectedNode) {
     return (
       <header className="h-20 shrink-0 border-b border-slate-200 bg-white px-5 flex items-center gap-4">
@@ -61,6 +61,14 @@ export default function PresetsPanel({ selectedNode, onApplyPreset, onElementDel
         <button className="w-8 h-8 flex items-center justify-center rounded-md bg-red-500 text-white text-sm font-semibold hover:bg-red-600 active:scale-95 transition cursor-pointer shadow-sm"
         onClick={()=>onElementDelete(selectedNode.id)}>
           X
+        </button>
+        <button
+        onClick={()=>onUndo()}>
+          undo
+        </button>
+                <button
+        onClick={()=>onRedo()}>
+          redo
         </button>
       </div>
     </header>
