@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import { ELEMENT_REGISTRY } from './config/elementRegistry';
 import Toolbar from './components/toolbar/Toolbar';
@@ -10,6 +10,7 @@ function App() {
   const [selectedId,setSelectedId] = useState(null);
   const [past, setPast] = useState([])
   const [future, setFuture] = useState([])
+
 
   const handleDropElement = (elementType)=>{
     const config = ELEMENT_REGISTRY[elementType];
@@ -56,6 +57,29 @@ function App() {
     setPast((prev)=>[...prev,nodes])
     setNodes(next)
   }
+  useEffect(()=>{
+    const handleKeyDown = (e)=>{
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
+        e.preventDefault();
+        if(e.shiftKey){
+          onRedo();
+        }
+        else{
+          onUndo();
+        }
+      }
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){
+        e.preventDefault()
+        onRedo();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return()=>{
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  },[onUndo,onRedo])
   return (
     <div className='flex h-screen overflow-hidden'>
       <Toolbar/>
