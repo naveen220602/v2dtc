@@ -10,6 +10,7 @@ function App() {
   const [selectedId,setSelectedId] = useState(null);
   const [past, setPast] = useState([])
   const [future, setFuture] = useState([])
+  const [editingId, setEditingId] = useState(null);
 
 
   const handleDropElement = (elementType)=>{
@@ -29,6 +30,9 @@ function App() {
     setFuture([]);
     setSelectedId(newNode.id);
   };
+  const handleResetSelection =()=>{
+    setSelectedId(null)
+  }
   const handleApplyPreset = (nodeId, newClasses)=>{
     setPast((prev)=>[...prev,nodes]);
     setNodes((prev)=>prev.map((node)=>
@@ -58,28 +62,34 @@ function App() {
     setNodes(next)
   }
   useEffect(()=>{
-    const handleKeyDown = (e)=>{
-      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
-        e.preventDefault();
-        if(e.shiftKey){
+      const handleKeyDown = (e)=>{
+        const isTyping = (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") && !document.activeElement.readOnly;
+        if(isTyping) return;
+        if( selectedNode && e.key.toLowerCase() === "delete"){
+            e.preventDefault()
+            handleElementDelete(selectedNode.id)
+        } 
+        if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
+          e.preventDefault();
+          if(e.shiftKey){
+            onRedo();
+          }
+          else{
+            onUndo();
+          }
+        }
+        if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){
+          e.preventDefault()
           onRedo();
         }
-        else{
-          onUndo();
-        }
-      }
-      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){
-        e.preventDefault()
-        onRedo();
-      }
-    };
+      };
 
-    window.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('keydown', handleKeyDown);
 
-    return()=>{
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  },[onUndo,onRedo])
+      return()=>{
+        window.removeEventListener('keydown', handleKeyDown)
+      }
+    },[onUndo,onRedo, selectedNode, handleElementDelete])
   return (
     <div className='flex h-screen overflow-hidden'>
       <Toolbar/>
@@ -91,7 +101,10 @@ function App() {
         onUndo={onUndo}
         onRedo={onRedo}/>
         <Canvas
+        unselectNode = {handleResetSelection}
         nodes={nodes}
+        editingId = {editingId}
+        setEditingId={setEditingId}
         onDropElement={handleDropElement}
         selectedId={selectedId}
         onSelectNode={setSelectedId}/>

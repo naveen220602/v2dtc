@@ -1,5 +1,5 @@
 import {ELEMENT_REGISTRY} from "../../config/elementRegistry.js"
-export default function Canvas({nodes, onDropElement, selectedId, onSelectNode}){
+export default function Canvas({nodes, onDropElement, selectedId, onSelectNode, setEditingId, editingId, unselectNode}){
     const handleDragOver = (e) =>{
         e.preventDefault()
     }
@@ -10,10 +10,12 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode})
             onDropElement(elementType)
         }
     }
+    
     return(
         <main
         onDragOver={handleDragOver}
         onDrop={handleDrop}
+        onClick={()=>{unselectNode()}}
         className="flex-1 p-6 bg-slate-100 overflow-y-auto">
             <div
             className="w-full max-w-[1440px] min-h-full mx-auto bg-white border border-slate-200 p-6 shadow-sm">
@@ -39,6 +41,7 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode})
                                         e.stopPropagation();
                                         onSelectNode(node.id)
                                     }}
+                                    
                                     src = {node.src|| "https://placehold.co/300x200?text=Image"}
                                     alt = {node.alt|| "Placeholder Image"}
                                     className={`cursor-pointer ${node.className || ''} ${
@@ -55,6 +58,12 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode})
                                         e.stopPropagation();
                                         onSelectNode(node.id)
                                     }}
+                                    onDoubleClick = {(e)=>{
+                                        e.stopPropagation();
+                                        setEditingId(node.id)
+                                    }}
+                                    readOnly = {editingId !== node.id}
+                                    onBlur = {()=>{setEditingId(null)}}
                                     placeholder = {node.type === "input" ? node.content : undefined}
                                     className = {`cursor-pointer ${node.className || ''} ${
                                         isSelected ? "ring-2 ring-blue-500 outline-none" : ""
@@ -68,6 +77,11 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode})
                                     e.stopPropagation()
                                     onSelectNode(node.id)
                                 }}
+                                onDoubleClick = {(e)=>{
+                                    e.stopPropagation();
+                                    setEditingId(node.id)
+                                }}
+                                onBlur = {()=>{setEditingId(null)}}
                                 className = {`cursor-pointer ${node.className || ''} ${
                                     isSelected ? "ring-2 ring-blue-500 outline-none":""
                                 }`}>
