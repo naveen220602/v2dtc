@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect} from 'react'
 import './App.css'
 import { ELEMENT_REGISTRY } from './config/elementRegistry';
 import Toolbar from './components/toolbar/Toolbar';
@@ -13,20 +13,24 @@ function App() {
   const [editingId, setEditingId] = useState(null);
 
 
-  const handleDropElement = (elementType)=>{
+  const handleDropElement = (elementType, parentId = null)=>{
     const config = ELEMENT_REGISTRY[elementType];
     if(!config) return;
-
     const newNode = {
       id:`${elementType}-${Date.now()}`,
       type: elementType,
       tag: config.tag,
       content: config.defaultContent || '',
       className:config.defaultClasses || '',
+      children: config.canHaveChildren ? [] : null,
       style: {},
     };
+    
     setPast((prev)=>[...prev,nodes]);
-    setNodes((prev)=>[...prev, newNode]);
+    setNodes((prev)=>{
+      if(!parentId) return [...prev, newNode];
+      return insertNode(prev, parentId, newNode)
+    });
     setFuture([]);
     setSelectedId(newNode.id);
   };
@@ -60,6 +64,23 @@ function App() {
     setFuture((prev)=>prev.slice(0,-1))
     setPast((prev)=>[...prev,nodes])
     setNodes(next)
+  }
+    const insertNode = (list,parentId,newNode)=>{
+    return list.map((node)=>{
+      if(node.id === parentId){
+        return{
+          ...node,
+          children:[...(node.children || []), newNode]
+        }
+      }
+      if(node.children){
+        return{
+          ...node,
+          children: insertNode(node.children, parentId, newNode),
+        }
+      }
+      return node
+    })
   }
   useEffect(()=>{
       const handleKeyDown = (e)=>{
