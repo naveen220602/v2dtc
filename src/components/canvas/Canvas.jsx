@@ -109,12 +109,8 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode, 
             className = {`cursor-pointer ${node.className || ""} ${isDragging && canDrop ? "p-4 border border-dashed border-slate-300":""}
                 ${isSelected ? "ring-2 ring-blue-500 outline-none" : ""}
             } ${isDragOver ? "ring-2 ring-dashed ring-emerald-500 bg-emerald-50/40":""}`}
-            } ${isDragOver ? "ring-2 ring-dashed ring-emerald-500 bg-emerald-50/40":""}`}
             >
-                {canDrop ?(
-                    node.children?.length > 0 ? (node.children.map(renderNode)):
-                    (node.content || node.type)
-                ):(node.content || node.type)}    
+                {canDrop && node.children?.length>0 ? node.children.map(renderNode): (node.content || node.type)} 
             </Tag>
         );
     };

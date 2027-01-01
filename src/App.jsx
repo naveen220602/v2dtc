@@ -39,14 +39,12 @@ function App() {
   }
   const handleApplyPreset = (nodeId, newClasses)=>{
     setPast((prev)=>[...prev,nodes]);
-    setNodes((prev)=>prev.map((node)=>
-      node.id===nodeId ? {...node, className:newClasses}:node))
+    setNodes((prev)=>updateNodeClasses(prev, nodeId, newClasses))
     setFuture([])
   }
-  const selectedNode = nodes.find((node)=>node.id === selectedId)||null;
   const handleElementDelete = (nodeId)=>{
     setPast((prev)=>[...prev,nodes]);
-    setNodes((prev)=>(prev.filter((node)=>node.id !== nodeId)))
+    setNodes((prev)=>deleteNodeById(prev, nodeId))
     setFuture([])
     setSelectedId(null)
   }
@@ -80,6 +78,43 @@ function App() {
         }
       }
       return node
+    })
+  }
+  const findNodeById = (list,id)=>{
+    if(!id) return null;
+    for(const node of list){
+      if(node.id === id) return node;
+      if(node.children?.length){
+        const found = findNodeById(node.children, id);
+        if(found) return found;
+      }
+    }
+    return null;
+  }
+  const selectedNode = findNodeById(nodes, selectedId);
+  const updateNodeClasses = (list, nodeId, newClasses) =>{
+    return list.map((node)=>{
+      if(node.id === nodeId){
+        return {...node, className : newClasses};
+      }
+      if(node.children?.length){
+        return{
+          ...node,
+          children: updateNodeClasses(node.children, nodeId, newClasses)
+        };
+      }
+      return node;
+    });
+  }
+  const deleteNodeById = (list, nodeId) =>{
+    return list.filter((node)=>node.id !== nodeId).map((node)=>{
+      if(node.children?.length){
+        return{
+          ...node,
+          children: deleteNodeById(node.children, nodeId)
+        }
+      }
+      return node;  
     })
   }
   useEffect(()=>{
