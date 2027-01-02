@@ -3,6 +3,68 @@
 // All classes are static strings so Tailwind's content scanner detects them automatically.
 
 export const STYLE_PRESETS = {
+"root": [
+    {
+      "id": "sunset-glow",
+      "name": "Sunset Glow",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-orange-100 via-rose-100 to-amber-50 text-slate-900"
+    },
+    {
+      "id": "ocean-breeze",
+      "name": "Ocean Breeze",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-cyan-50 via-sky-100 to-blue-200 text-slate-900"
+    },
+    {
+      "id": "aurora-pastel",
+      "name": "Aurora Pastel",
+      "classes": "block w-full flex-1 bg-gradient-to-tr from-emerald-50 via-teal-50 to-purple-100 text-slate-900"
+    },
+    {
+      "id": "lavender-mist",
+      "name": "Lavender Mist",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 text-slate-900"
+    },
+    {
+      "id": "warm-sand",
+      "name": "Warm Sand",
+      "classes": "block w-full flex-1 bg-gradient-to-b from-amber-50 to-orange-100 text-stone-900"
+    },
+    {
+      "id": "matcha-cream",
+      "name": "Matcha Cream",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-lime-50 via-emerald-50 to-green-100 text-emerald-950"
+    },
+    {
+      "id": "midnight-indigo",
+      "name": "Midnight Indigo",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100"
+    },
+    {
+      "id": "cyber-violet",
+      "name": "Cyber Violet",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-zinc-950 via-purple-950 to-fuchsia-950 text-fuchsia-50"
+    },
+    {
+      "id": "deep-ocean",
+      "name": "Deep Ocean",
+      "classes": "block w-full flex-1 bg-gradient-to-b from-slate-950 via-cyan-950 to-blue-950 text-sky-50"
+    },
+    {
+      "id": "forest-night",
+      "name": "Forest Night",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-neutral-950 via-emerald-950 to-teal-950 text-emerald-50"
+    },
+    {
+      "id": "royal-blue",
+      "name": "Royal Blue",
+      "classes": "block w-full flex-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white"
+    },
+    {
+      "id": "crimson-velvet",
+      "name": "Crimson Velvet",
+      "classes": "block w-full flex-1 bg-gradient-to-br from-rose-950 via-red-950 to-slate-950 text-rose-50"
+    }
+  ],
   "button": [
     {
       "id": "primary-solid",

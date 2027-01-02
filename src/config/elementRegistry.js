@@ -1,5 +1,19 @@
 export const ELEMENT_REGISTRY = {
-
+    root: {
+        type: "root",
+        sizingBehavior: "fill",
+        tag: "div",
+        name: "Page Root",
+        icon: "📄",
+        category: "layout",
+        canHaveChildren: true,
+        isVoid: false,
+        defaultContent: "",
+        defaultWidth: "100%",
+        defaultHeight: "100%",
+        display: "block",
+        defaultClasses: "block w-full flex-1",
+    },
     button: {
 
         type: "button",

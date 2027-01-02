@@ -6,14 +6,29 @@ import Canvas from './components/canvas/Canvas';
 import Presetspanel from './components/presets/PresetsPanel';
 
 function App() {
-  const [nodes, setNodes] = useState([]);
   const [selectedId,setSelectedId] = useState(null);
   const [past, setPast] = useState([])
   const [future, setFuture] = useState([])
   const [editingId, setEditingId] = useState(null);
+  const [tree, setTree] = useState({
+    nodesById:{
+      root:{
+        id:"root",
+        type: "root",
+        tag: "div",
+        content: "",
+        className: "block w-full min-h-full",
+        children: [],
+        parentId: null,
+        style: {},
+      },
+    },
+    rootIds:["root"],
+  })
 
 
-  const handleDropElement = (elementType, parentId = null)=>{
+  const handleDropElement = (elementType, parentId = "root")=>{
+    if(elementType === "root") return;
     const config = ELEMENT_REGISTRY[elementType];
     if(!config) return;
     const newNode = {
@@ -23,100 +38,109 @@ function App() {
       content: config.defaultContent || '',
       className:config.defaultClasses || '',
       children: config.canHaveChildren ? [] : null,
+      parentId,
       style: {},
     };
     
-    setPast((prev)=>[...prev,nodes]);
-    setNodes((prev)=>{
-      if(!parentId) return [...prev, newNode];
-      return insertNode(prev, parentId, newNode)
+    setPast((prev)=>[...prev,tree]);
+    setTree((prev)=>{
+      const nextNodesById = {...prev.nodesById,[newNode.id]: newNode}
+      if( parentId && prev.nodesById[parentId]){
+        const parent = prev.nodesById[parentId];
+        nextNodesById[parentId] = {
+          ...parent,
+          children :[...(parent.children || []), newNode.id]
+        }
+        return {...prev, nodesById: nextNodesById}
+      }
+      return{
+        nodesById: nextNodesById,
+        rootIds: [...prev.rootIds, newNode.id ]
+      }
     });
     setFuture([]);
     setSelectedId(newNode.id);
   };
+  const collectSubtreeIds = (nodesById, id, acc = [])=>{
+    const node = nodesById[id];
+    if(!node) return acc;
+    acc.push(id);
+    if(node.children?.length){
+      for(const childId of node.children)
+      {
+        collectSubtreeIds(nodesById, childId, acc)
+      }
+      
+    }
+    return acc;
+  }
+
   const handleResetSelection =()=>{
     setSelectedId(null)
   }
   const handleApplyPreset = (nodeId, newClasses)=>{
-    setPast((prev)=>[...prev,nodes]);
-    setNodes((prev)=>updateNodeClasses(prev, nodeId, newClasses))
+    setPast((prev)=>[...prev,tree]);
+    setTree((prev)=>{
+      const target = prev.nodesById[nodeId];
+      if(!target) return prev;
+      return{
+        ...prev,
+        nodesById:{
+          ...prev.nodesById,
+          [nodeId]:{...target, className:newClasses},
+        },
+      }
+    })
     setFuture([])
   }
   const handleElementDelete = (nodeId)=>{
-    setPast((prev)=>[...prev,nodes]);
-    setNodes((prev)=>deleteNodeById(prev, nodeId))
-    setFuture([])
-    setSelectedId(null)
+    if(nodeId === "root") return;
+    const target = tree.nodesById[nodeId];
+    if(!target) return;
+
+    setPast((prev)=>[...prev, tree])
+    setTree((prev)=>{
+      const idsToDelete = collectSubtreeIds(prev.nodesById, nodeId);
+      const nextNodesById = {...prev.nodesById};
+      for(const id of idsToDelete){
+        delete nextNodesById[id]
+      }
+
+      if(target.parentId && nextNodesById[target.parentId]){
+        const parent = nextNodesById[target.parentId];
+        nextNodesById[target.parentId] = {
+          ...parent,
+          children: parent.children.filter((id)=> id !== nodeId),
+        }
+        return {...prev, nodesById: nextNodesById};
+      }
+      return{
+        nodesById:nextNodesById,
+        rootIds: prev.rootIds.filter((id)=> id!==nodeId),
+      }
+    });
+    setFuture([]);
+    setSelectedId(null);
   }
+
   const onUndo =()=>{
     if(past.length === 0) return;
     const previous = past[past.length-1];
     setPast((prev)=>prev.slice(0,-1));
-    setFuture((prev)=>[...prev,nodes])
-    setNodes(previous)
+    setFuture((prev)=>[...prev,tree])
+    setTree(previous)
 
   }
   const onRedo = ()=>{
     if (future.length === 0) return;
     const next = future[future.length-1];
     setFuture((prev)=>prev.slice(0,-1))
-    setPast((prev)=>[...prev,nodes])
-    setNodes(next)
+    setPast((prev)=>[...prev,tree])
+    setTree(next)
   }
-    const insertNode = (list,parentId,newNode)=>{
-    return list.map((node)=>{
-      if(node.id === parentId){
-        return{
-          ...node,
-          children:[...(node.children || []), newNode]
-        }
-      }
-      if(node.children){
-        return{
-          ...node,
-          children: insertNode(node.children, parentId, newNode),
-        }
-      }
-      return node
-    })
-  }
-  const findNodeById = (list,id)=>{
-    if(!id) return null;
-    for(const node of list){
-      if(node.id === id) return node;
-      if(node.children?.length){
-        const found = findNodeById(node.children, id);
-        if(found) return found;
-      }
-    }
-    return null;
-  }
-  const selectedNode = findNodeById(nodes, selectedId);
-  const updateNodeClasses = (list, nodeId, newClasses) =>{
-    return list.map((node)=>{
-      if(node.id === nodeId){
-        return {...node, className : newClasses};
-      }
-      if(node.children?.length){
-        return{
-          ...node,
-          children: updateNodeClasses(node.children, nodeId, newClasses)
-        };
-      }
-      return node;
-    });
-  }
-  const deleteNodeById = (list, nodeId) =>{
-    return list.filter((node)=>node.id !== nodeId).map((node)=>{
-      if(node.children?.length){
-        return{
-          ...node,
-          children: deleteNodeById(node.children, nodeId)
-        }
-      }
-      return node;  
-    })
-  }
+
+  const selectedNode = selectedId ? tree.nodesById[selectedId] || null : null;
+
   useEffect(()=>{
       const handleKeyDown = (e)=>{
         const isTyping = (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") && !document.activeElement.readOnly;
@@ -158,7 +182,8 @@ function App() {
         onRedo={onRedo}/>
         <Canvas
         unselectNode = {handleResetSelection}
-        nodes={nodes}
+        nodesById = {tree.nodesById}
+        rootIds = {tree.rootIds}
         editingId = {editingId}
         setEditingId={setEditingId}
         onDropElement={handleDropElement}

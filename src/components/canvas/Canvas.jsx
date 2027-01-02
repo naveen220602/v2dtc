@@ -1,6 +1,6 @@
 import { useState } from "react"
 import {ELEMENT_REGISTRY} from "../../config/elementRegistry.js"
-export default function Canvas({nodes, onDropElement, selectedId, onSelectNode, setEditingId, editingId, unselectNode}){
+export default function Canvas({nodesById, rootIds, onDropElement, selectedId, onSelectNode, setEditingId, editingId, unselectNode}){
     const [dragOverId, setDragOverId] = useState(null);
 
     const handleDragOver = (e) =>{
@@ -20,7 +20,9 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode, 
         }
     }
 
-    const renderNode = (node)=>{
+    const renderNode = (id)=>{
+        const node = nodesById[id];
+        if(!node) return null;
         const config = ELEMENT_REGISTRY[node.type] || {};
         const Tag = node.tag || config?.tag || "div";
         const isSelected = node.id === selectedId;
@@ -28,6 +30,7 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode, 
         const canDrop = Boolean(config?.canHaveChildren);
         const isDragOver = dragOverId === node.id;
         const isDragging = dragOverId !== null;
+
 
         if(Tag === 'img'){
             return(
@@ -106,11 +109,13 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode, 
                     }
                 }: undefined
             }
-            className = {`cursor-pointer ${node.className || ""} ${isDragging && canDrop ? "p-4 border border-dashed border-slate-300":""}
+            className = {`cursor-pointer ${node.className || ""} ${isDragging && canDrop && node.id !== "root" ? "p-4 border border-dashed border-slate-300":""}
                 ${isSelected ? "ring-2 ring-blue-500 outline-none" : ""}
-            } ${isDragOver ? "ring-2 ring-dashed ring-emerald-500 bg-emerald-50/40":""}`}
+             ${isDragOver ? "ring-2 ring-dashed ring-emerald-500 bg-emerald-50/40":""}`}
             >
-                {canDrop && node.children?.length>0 ? node.children.map(renderNode): (node.content || node.type)} 
+                {canDrop && node.children?.length>0 ? node.children.map(renderNode)
+                :node.id === "root" ? <p className="text-slate-400 text-center mt-20 pointer-events-none">Drop an element here</p>
+                : (node.content || node.type)} 
             </Tag>
         );
     };
@@ -121,21 +126,8 @@ export default function Canvas({nodes, onDropElement, selectedId, onSelectNode, 
         onDrop={handleDrop}
         onDragLeave={handleDragLeave}
         onClick={()=>{unselectNode()}}
-        className="flex-1 p-6 bg-slate-100 overflow-y-auto">
-            <div
-            className="w-full max-w-[1440px] min-h-full mx-auto bg-white border border-slate-200 p-6 shadow-sm">
-                {nodes.length===0 ? (
-                    <p
-                    className="text-slate-400 text-center mt-20">
-                        Drop an element here
-                    </p>
-                ):
-                (
-                    <div>
-                        {nodes.map(renderNode)}
-                    </div>
-                )}
-            </div>
+        className="flex-1 flex flex-col bg-slate-100 overflow-y-auto">
+            {rootIds.map(renderNode)}
         </main>
     )
 }

@@ -10,7 +10,9 @@ export default function Toolbar (){
                 Elements
             </h2>
             <div className="space-y-2">
-                {Object.values(ELEMENT_REGISTRY).map((el)=>(
+                {Object.values(ELEMENT_REGISTRY)
+                .filter((el)=>el.type!=="root")
+                .map((el)=>(
                     <div
                         key={el.type}
                         draggable
